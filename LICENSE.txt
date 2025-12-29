@@ -1,0 +1,32 @@
+Cyber Universe V1.0
+Copyright © 2026 Sathish Ezhilan
+All Rights Reserved.
+
+Author: Sathish Ezhilan (aka Zeas Lucifer)
+
+NOTICE:
+This software and associated source code are the exclusive intellectual
+property of Sathish Ezhilan.
+
+PERMITTED USE:
+- Viewing, studying, and running the code for personal or educational purposes.
+
+PROHIBITED USE:
+- Commercial use
+- Redistribution
+- Resale
+- Repackaging
+- Publishing modified or unmodified versions
+- Use in paid products, NFTs, SaaS, or monetized platforms
+
+CREDIT REQUIREMENT:
+Any public use, demo, video, presentation, or derivative work MUST clearly
+credit the author as:
+
+"Cyber Universe V1.0 by Sathish Ezhilan (aka Zeas Lucifer)"
+
+NO WARRANTY:
+This software is provided "AS IS", without warranty of any kind.
+
+VIOLATIONS:
+Unauthorized use may result in legal action under applicable copyright laws.

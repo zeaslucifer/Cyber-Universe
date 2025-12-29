@@ -1,0 +1,329 @@
+<!--
+========================================================
+Cyber Universe V1.0
+Author: Sathish Ezhilan (aka Zeas Lucifer)
+Copyright © 2026 Sathish Ezhilan
+All Rights Reserved.
+
+License and Terms of Use:
+1. This code is the intellectual property of Sathish Ezhilan.
+2. You are free to view, study, and run this code for personal or educational purposes.
+3. You may NOT redistribute, sell, or use this code commercially without explicit permission from the author.
+4. If you use this code in any project, demo, or derivative work, you MUST give credit to the author:
+   "Cyber Universe V1.0 by Sathish Ezhilan (aka Zeas Lucifer)"
+5. Third-party libraries included in this project (Three.js, MediaPipe Hands) remain under their respective licenses.
+
+By using or modifying this code, you agree to respect the above terms.
+========================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cyber Universe V1.0</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="favicon.png">
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #000;
+    font-family: "Courier New", monospace;
+}
+
+#sathishContainer {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+}
+
+#sathishVideo {
+    display: none;
+}
+
+/* HUD */
+#sathishUI {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+.sathishText {
+    color: #00ff00;
+    text-shadow: 0 0 6px #00ff00;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.sathishTopLeft {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    border-left: 2px solid #00ff00;
+    padding-left: 12px;
+}
+
+.sathishBottomRight {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    text-align: right;
+    background: rgba(0,0,0,0.6);
+    padding: 10px;
+    border-right: 2px solid #00ff00;
+    border-radius: 4px;
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+#zeasStatus {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 6px;
+    border: 1px solid #00ff00;
+    background: rgba(0,255,0,0.15);
+}
+
+#luciferLoading {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #00ff00;
+    font-size: 22px;
+    animation: sathishGlitch 0.5s infinite;
+    z-index: 10000;
+}
+
+@keyframes sathishGlitch {
+    0% { opacity: 1; }
+    50% { opacity: 0.6; }
+    100% { opacity: 1; }
+}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+</head>
+<body>
+
+<div id="luciferLoading">INITIALIZING BINARY STREAM...</div>
+
+<div id="sathishUI">
+    <div class="sathishText sathishTopLeft">
+        MODEL: Cyber Universe<br>
+        VERSION: 1.0<br>
+        AUTHER: Sathish Ezhilan, aka "Zeas Lucifer"<br>
+        <span id="zeasStatus">STATUS: AUTO‑PILOT</span>
+    </div>
+
+    <div class="sathishText sathishBottomRight">
+        [PINCH] TO ZOOM<br>
+        [MOVE] TO ROTATE<br>
+        Sathish Ezhilan © 2026 All Rights Reserved<br>  
+    </div>
+</div>
+
+<div id="sathishContainer"></div>
+<video id="sathishVideo"></video>
+
+<script>
+/* ---------- TEXTURE ---------- */
+function sathishTexture(sathishChar) {
+    const ezhilanCanvas = document.createElement("canvas");
+    ezhilanCanvas.width = ezhilanCanvas.height = 128;
+    const luciferCtx = ezhilanCanvas.getContext("2d");
+    luciferCtx.font = "bold 100px Courier New";
+    luciferCtx.fillStyle = "#00ff00";
+    luciferCtx.textAlign = "center";
+    luciferCtx.textBaseline = "middle";
+    luciferCtx.shadowColor = "#00ff00";
+    luciferCtx.shadowBlur = 10;
+    luciferCtx.fillText(sathishChar, 64, 64);
+    return new THREE.CanvasTexture(ezhilanCanvas);
+}
+
+/* ---------- SCENE ---------- */
+const sathishScene = new THREE.Scene();
+sathishScene.fog = new THREE.FogExp2(0x000000, 0.03);
+
+const sathishCamera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
+sathishCamera.position.z = 18;
+
+const sathishRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+sathishRenderer.setSize(innerWidth, innerHeight);
+sathishRenderer.setPixelRatio(devicePixelRatio);
+document.getElementById("sathishContainer").appendChild(sathishRenderer.domElement);
+
+/* ---------- WORLD ---------- */
+const sathishWorld = new THREE.Group();
+sathishScene.add(sathishWorld);
+
+/* ---------- BINARY SPHERE ---------- */
+const sathishParticleCount = 2500;
+const sathishRadius = 8;
+const sathishPhi = Math.PI * (3 - Math.sqrt(5));
+
+const sathishGeo0 = new THREE.BufferGeometry();
+const sathishGeo1 = new THREE.BufferGeometry();
+const sathishPos0 = [], sathishPos1 = [];
+
+for (let sathishI = 0; sathishI < sathishParticleCount; sathishI++) {
+    const sathishY = 1 - (sathishI / (sathishParticleCount - 1)) * 2;
+    const sathishR = Math.sqrt(1 - sathishY * sathishY);
+    const sathishTheta = sathishPhi * sathishI;
+    const sathishX = Math.cos(sathishTheta) * sathishR;
+    const sathishZ = Math.sin(sathishTheta) * sathishR;
+    const sathishD = sathishRadius + Math.random() * 0.5;
+    (sathishI % 2 ? sathishPos1 : sathishPos0).push(sathishX * sathishD, sathishY * sathishD, sathishZ * sathishD);
+}
+
+sathishGeo0.setAttribute("position", new THREE.Float32BufferAttribute(sathishPos0, 3));
+sathishGeo1.setAttribute("position", new THREE.Float32BufferAttribute(sathishPos1, 3));
+
+const sathishMat0 = new THREE.PointsMaterial({
+    size: 0.6,
+    map: sathishTexture("0"),
+    transparent: true,
+    depthWrite: false
+});
+
+const sathishMat1 = new THREE.PointsMaterial({
+    size: 0.6,
+    map: sathishTexture("1"),
+    transparent: true,
+    depthWrite: false
+});
+
+sathishWorld.add(new THREE.Points(sathishGeo0, sathishMat0));
+sathishWorld.add(new THREE.Points(sathishGeo1, sathishMat1));
+
+/* ---------- BLACK HOLE ---------- */
+const sathishBlackHole = new THREE.Group();
+sathishWorld.add(sathishBlackHole);
+
+const sathishEventHorizon = new THREE.Mesh(
+    new THREE.SphereGeometry(1.2, 32, 32),
+    new THREE.MeshBasicMaterial({ color: 0x000000 })
+);
+sathishBlackHole.add(sathishEventHorizon);
+
+const sathishDisk = new THREE.Mesh(
+    new THREE.TorusGeometry(2.5, 0.25, 16, 100),
+    new THREE.MeshBasicMaterial({
+        color: 0x00ff00,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.35
+    })
+);
+sathishDisk.rotation.x = Math.PI / 2;
+sathishBlackHole.add(sathishDisk);
+
+const sathishGlow = new THREE.Mesh(
+    new THREE.SphereGeometry(1.6, 32, 32),
+    new THREE.MeshBasicMaterial({
+        color: 0x00ff00,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.08
+    })
+);
+sathishBlackHole.add(sathishGlow);
+
+/* ---------- HAND TRACKING ---------- */
+const sathishVideoEl = document.getElementById("sathishVideo");
+
+let sathishHandActive = false;
+let sathishTargetScale = 1;
+let sathishTargetRotX = 0;
+let sathishTargetRotY = 0;
+let sathishRotationOffset = 0;
+
+const sathishStatusEl = document.getElementById("zeasStatus");
+const sathishLoadingEl = document.getElementById("luciferLoading");
+
+const sathishHands = new Hands({
+    locateFile: (sathishFile) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${sathishFile}`
+});
+
+sathishHands.setOptions({
+    maxNumHands: 1,
+    modelComplexity: 1,
+    minDetectionConfidence: 0.6,
+    minTrackingConfidence: 0.6
+});
+
+sathishHands.onResults((sathishResults) => {
+    sathishLoadingEl.style.display = "none";
+
+    if (sathishResults.multiHandLandmarks?.length > 0) {
+        const sathishHand = sathishResults.multiHandLandmarks[0];
+        const sathishPalm = sathishHand[9];
+        const sathishThumb = sathishHand[4];
+        const sathishIndex = sathishHand[8];
+
+        if (!sathishHandActive) {
+            sathishRotationOffset = sathishWorld.rotation.y - (sathishPalm.x - 0.5) * 4;
+            sathishHandActive = true;
+            sathishStatusEl.innerText = "STATUS: MANUAL CONTROL";
+            sathishStatusEl.style.borderColor = "#ff0000";
+        }
+
+        sathishTargetRotY = (sathishPalm.x - 0.5) * 4 + sathishRotationOffset;
+        sathishTargetRotX = (sathishPalm.y - 0.5) * 4;
+
+        const sathishDist = Math.hypot(sathishThumb.x - sathishIndex.x, sathishThumb.y - sathishIndex.y);
+        sathishTargetScale = 0.5 + Math.min(sathishDist * 6, 1.5);
+
+    } else {
+        sathishHandActive = false;
+        sathishStatusEl.innerText = "STATUS: AUTO-PILOT";
+        sathishStatusEl.style.borderColor = "#00ff00";
+    }
+});
+
+const sathishCameraUtils = new Camera(sathishVideoEl, {
+    onFrame: async () => { await sathishHands.send({ image: sathishVideoEl }); },
+    width: 640,
+    height: 480
+});
+sathishCameraUtils.start();
+
+/* ---------- ANIMATION ---------- */
+function sathishAnimate() {
+    requestAnimationFrame(sathishAnimate);
+
+    const sathishCurrentScale = sathishWorld.scale.x;
+    const sathishDesiredScale = sathishTargetScale;
+    const sathishNewScale = sathishCurrentScale + (sathishDesiredScale - sathishCurrentScale) * 0.1;
+    sathishWorld.scale.set(sathishNewScale, sathishNewScale, sathishNewScale);
+
+    if (sathishHandActive) {
+        sathishWorld.rotation.y += (sathishTargetRotY - sathishWorld.rotation.y) * 0.1;
+        sathishWorld.rotation.x += (sathishTargetRotX - sathishWorld.rotation.x) * 0.1;
+    } else {
+        sathishWorld.rotation.y += 0.003;
+        sathishWorld.rotation.x += (0 - sathishWorld.rotation.x) * 0.05;
+    }
+
+    sathishBlackHole.rotation.y += 0.01;
+    sathishDisk.rotation.z += sathishHandActive ? 0.08 : 0.03;
+
+    sathishRenderer.render(sathishScene, sathishCamera);
+}
+
+sathishAnimate();
+
+addEventListener("resize", () => {
+    sathishCamera.aspect = innerWidth / innerHeight;
+    sathishCamera.updateProjectionMatrix();
+    sathishRenderer.setSize(innerWidth, innerHeight);
+});
+</script>
+
+</body>
+</html>
